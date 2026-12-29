@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171416">
+<title>The Scholar's Sanctuary</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#171416;--panel:#241c21;--panel2:#30232a;--gold:#d5b88c;--muted:#b8a9a5;--line:#493540;--text:#f2eae4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30232a 0,#171416 55%);color:var(--text);font:15px/1.5 Georgia,serif}
+header{padding:25px clamp(16px,4vw,48px) 18px;border-bottom:1px solid var(--line);background:#1d171b}
+.brand{letter-spacing:.2em;color:var(--gold);font:12px Arial,sans-serif}.welcome{font-size:clamp(25px,4vw,38px);margin:12px 0 3px}.motto{color:var(--muted);font-style:italic}
+nav{display:flex;gap:8px;overflow:auto;padding:12px clamp(12px,4vw,48px);position:sticky;top:0;background:#1b1619;z-index:2;border-bottom:1px solid var(--line)}
+button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;font:14px Arial;cursor:pointer;white-space:nowrap}
+button.active,button.primary{background:var(--gold);color:#21191d;border-color:var(--gold)}button:hover{filter:brightness(1.1)}
+main{max-width:1120px;margin:auto;padding:22px clamp(14px,3vw,32px) 50px}.page{display:none}.page.active{display:block}
+h2{font-size:25px;color:var(--gold);font-weight:normal;margin:4px 0 16px}h3{font-size:17px;color:var(--gold);font-weight:normal;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.card{background:linear-gradient(145deg,#30232a,#241c21);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;background:#171416;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;margin:5px 0 10px;font:14px Arial}textarea{min-height:90px;resize:vertical}label{font:12px Arial;color:var(--gold);display:block;margin-top:7px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:120px}.list{display:grid;gap:8px}.item{padding:10px;background:#21191e;border:1px solid var(--line);border-radius:9px;display:flex;gap:9px;align-items:center}.item span{flex:1;overflow-wrap:anywhere}.item.done span{text-decoration:line-through;color:var(--muted)}
+progress{width:100%;height:10px;accent-color:var(--gold)}.stat{font-size:27px;color:var(--gold)}.checkrow{display:flex;gap:8px;align-items:center;margin:8px 0}.checkrow input{width:auto;margin:0}
+footer{padding:20px;text-align:center;color:var(--muted);font:12px Arial;border-top:1px solid var(--line)}
+.small{font:12px Arial;color:var(--muted)}.danger{border-color:#80505b}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#21191e;color:var(--muted);font:13px Arial}
+@media(min-width:800px){.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">THE SCHOLAR'S · 2027</div>
+<div class="welcome">Welcome back, Temmy.</div>
+<div class="motto">Learn · Grow · Become　✦</div>
+</header>
+<nav id="nav">
+<button class="active" data-page="home">Home</button><button data-page="planner">Planner</button><button data-page="education">Education</button><button data-page="wellness">Wellness</button><button data-page="journal">Journal</button><button data-page="life">Life Admin</button><button data-page="settings">Settings</button>
+</nav>
+<main>
+<section class="page active" id="home">
+<h2>Your sanctuary</h2>
+<div class="hero">
+<div class="card"><h3>Today's intention</h3><p class="muted">Homework first. Then make time to learn something new.</p><label>My top priority</label><input data-save="priority" placeholder="What matters most today?"></div>
+<div class="card"><h3>Daily overview</h3><div class="grid"><div><div class="stat" id="taskCount">0</div><div class="muted">Tasks completed</div></div><div><div class="stat" id="habitCount">0</div><div class="muted">Habits checked</div></div></div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>Quick task</h3><div class="row"><input id="quickTask" placeholder="Add a task"><button class="primary" onclick="addTask('quickTask','quickTasks')">Add</button></div><div class="list" id="quickTasks"></div></div>
+<div class="card"><h3>Daily habits</h3><div id="homeHabits"></div></div>
+<div class="card"><h3>Water tracker</h3><div class="stat"><span id="waterNum">0</span> / 8</div><progress id="waterProgress" max="8" value="0"></progress><div class="row"><button onclick="water(-1)">−</button><button class="primary" onclick="water(1)">+ Add glass</button><button onclick="water(0)">Reset</button></div><p class="muted">A simple reminder to drink throughout the day.</p></div>
+</div>
+</section>
+<section class="page" id="planner"><h2>Planner</h2><div class="grid">
+<div class="card"><h3>Daily schedule</h3><p class="muted">A suggested weekday rhythm. Adjust it as needed.</p><div id="schedule"></div></div>
+<div class="card"><h3>Homework & assignments</h3><label>Subject</label><select id="subject"><option>Math</option><option>English</option><option>Biology / Biomedical Science</option><option>World History</option><option>Other</option></select><label>Assignment</label><input id="assignment" placeholder="Assignment name"><label>Due date</label><input id="due" type="date"><button class="primary" onclick="addHomework()">Add assignment</button><div class="list" id="homeworkList"></div></div>
+<div class="card"><h3>Weekly timetable</h3><p class="muted">Add your own class or activity to a day.</p><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><input id="slot" placeholder="Time and activity"><button onclick="addTimetable()">Add to timetable</button><div class="list" id="timetableList"></div></div>
+<div class="card"><h3>Household chores</h3><div id="chores"></div></div>
+</div></section>
+<section class="page" id="education"><h2>Education center</h2><div class="grid">
+<div class="card"><h3>HSK 2 tracker</h3><p class="muted">Track all six learning areas.</p><div id="hsk"></div></div>
+<div class="card"><h3>English pronunciation</h3><p class="muted">American English · word practice</p><div id="pronunciation"></div><label>Practice notes</label><textarea data-save="pronunciationNotes" placeholder="Words I practiced and what I noticed..."></textarea></div>
+<div class="card"><h3>Six-subject learning tracker</h3><div id="subjects"></div><label>Learning notes</label><textarea data-save="learningNotes" placeholder="What did I learn today?"></textarea></div>
+<div class="card"><h3>Study session</h3><p class="muted">Choose a subject and record your session after studying.</p><select id="studySubject"><option>Chinese</option><option>English pronunciation</option><option>Biology & neuroscience</option><option>Mathematics</option><option>Coding</option><option>Public speaking</option></select><input id="studyMinutes" type="number" min="1" placeholder="Minutes studied"><button onclick="recordStudy()">Record session</button><div id="studyLog" class="list"></div></div>
+</div></section>
+<section class="page" id="wellness"><h2>Wellness & habits</h2><div class="grid">
+<div class="card"><h3>Habit tracker</h3><p class="muted">Check off what you complete today.</p><div id="habitPage"></div></div>
+<div class="card"><h3>Sleep notes</h3><label>Bedtime</label><input type="time" data-save="bedtime" value="20:30"><label>Wake-up time</label><input type="time" data-save="wake" value="05:00"><label>How did I sleep?</label><textarea data-save="sleepNotes" placeholder="Optional notes about rest..."></textarea></div>
+<div class="card"><h3>Movement</h3><label>Steps (optional)</label><input type="number" data-save="steps" placeholder="Enter device step count"><p class="muted">No targets required. Use this only if it is helpful to you.</p></div>
+<div class="card"><h3>Mood & gratitude</h3><label>How am I feeling?</label><select data-save="mood"><option value="">Choose...</option><option>Happy</option><option>Calm</option><option>Okay</option><option>Stressed</option><option>Tired</option><option>Unsure</option></select><label>One thing I'm grateful for</label><textarea data-save="gratitude" placeholder="Write a thought..."></textarea></div>
+</div></section>
+<section class="page" id="journal"><h2>Journal & faith</h2><div class="grid">
+<div class="card"><h3>Daily journal</h3><label>Today's reflection</label><textarea data-save="journal" placeholder="Write freely..."></textarea><label>What did I learn?</label><textarea data-save="learned" placeholder="A thought, idea, or lesson..."></textarea><label>What can I improve tomorrow?</label><textarea data-save="tomorrow" placeholder="One small next step..."></textarea></div>
+<div class="card"><h3>Faith journal</h3><label>Scripture reading</label><input data-save="scripture" placeholder="Book, chapter, verse"><label>Prayer / reflection</label><textarea data-save="prayer" placeholder="Your private reflection..."></textarea><label>Prayer requests</label><textarea data-save="prayerRequests" placeholder="Optional..."></textarea></div>
+<div class="card"><h3>Reading tracker</h3><label>Book title</label><input id="bookTitle" placeholder="Title"><label>Author</label><input id="bookAuthor" placeholder="Author"><label>Status</label><select id="bookStatus"><option>Want to read</option><option>Reading</option><option>Finished</option></select><button onclick="addBook()">Add book</button><div id="books" class="list"></div></div>
+</div></section>
+<section class="page" id="life"><h2>Life admin</h2><div class="grid">
+<div class="card"><h3>Manual budget & savings</h3><p class="muted">Optional personal record. No bank connection.</p><label>Money received ($)</label><input type="number" data-save="income" placeholder="0"><label>Money spent ($)</label><input type="number" data-save="spent" placeholder="0"><label>Savings goal ($)</label><input type="number" data-save="goal" placeholder="0"><label>Amount saved ($)</label><input type="number" data-save="saved" placeholder="0"><div class="notice">Only enter information you are comfortable keeping on this device. Ask a parent or guardian before recording financial details.</div></div>
+<div class="card"><h3>Countdowns</h3><label>Event</label><input id="eventName" placeholder="Exam, birthday, holiday..."><label>Date</label><input id="eventDate" type="date"><button onclick="addEvent()">Add event</button><div id="events" class="list"></div></div>
+<div class="card"><h3>Focus & screen-time notes</h3><label>Focus session length (minutes)</label><select data-save="focusLength"><option>15</option><option selected>25</option><option>30</option><option>45</option><option>60</option></select><label>What distracted me?</label><textarea data-save="distractions" placeholder="Notice patterns without judging yourself..."></textarea><label>Screen-time note</label><input data-save="screenTime" placeholder="Optional note from device settings"></div>
+<div class="card"><h3>Meal planner & groceries</h3><label>Breakfast</label><input data-save="breakfast" placeholder="Meal idea"><label>Lunch</label><input data-save="lunch" placeholder="Meal idea"><label>Dinner</label><input data-save="dinner" placeholder="Meal idea"><label>Snacks</label><input data-save="snacks" placeholder="Meal idea"><label>Grocery list</label><textarea data-save="groceries" placeholder="One item per line..."></textarea></div>
+<div class="card"><h3>Vision board goals</h3><label>Category</label><select id="goalCategory"><option>Education</option><option>Personal Growth</option><option>Faith</option><option>Health & Wellness</option><option>Finances</option></select><label>Goal</label><input id="goalText" placeholder="A goal I want to work toward"><button onclick="addGoal()">Add goal</button><div id="goals" class="list"></div></div>
+</div></section>
+<section class="page" id="settings"><h2>Settings & your data</h2><div class="grid">
+<div class="card"><h3>Backup your planner</h3><p class="muted">Download a copy of your entries as a JSON backup file.</p><button class="primary" onclick="exportData()">Export backup</button><label>Restore a backup</label><input type="file" id="importFile" accept=".json,application/json"><button onclick="importData()">Import backup</button></div>
+<div class="card"><h3>Privacy & storage</h3><p>This version stores entries in this browser on this device using local storage.</p><p class="muted">It does not provide cloud sync, Google sign-in, remote notifications, or automatic sharing between devices.</p><div class="notice">Do not use this version for passwords, private account credentials, or highly sensitive journal details. Use a device you trust and keep it locked.</div></div>
+<div class="card"><h3>Clear local planner data</h3><p class="muted">This permanently clears this planner's saved entries in this browser. Export a backup first if you want to keep them.</p><button class="danger" onclick="clearData()">Clear my planner data</button></div>
+</div></section>
+</main>
+<footer>THE SCHOLAR'S SANCTUARY · A quiet place to learn, plan, and grow.</footer>
+<script>
+const KEY='scholarsSanctuary2027';
+let db={};
+try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){db={}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderStats()}
+function arr(k){return db[k]||(db[k]=[])}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-save]').forEach(el=>{let k=el.dataset.save;if(db[k]!==undefined)el.value=db[k];el.addEventListener('input',()=>{db[k]=el.value;save()})})
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.page).classList.add('active')}));
+const habits=['Make my bed','Study Chinese','Practice English pronunciation','Read a book','Pray or read scripture','Drink water throughout the day','Complete homework','Keep my room organized','Evening reflection'];
+const chores=['Make bed — every day','Wash plates — every 4 days on my turn','Clean bathroom — Saturday','Clean fridge — Saturday'];
+function checks(target,items,key){document.getElementById(target).innerHTML=items.map((x,i)=>`<label class="checkrow"><input type="checkbox" data-check="${key}" data-i="${i}" ${arr(key).includes(i)?'checked':''}>${escapeHtml(x)}</label>`).join('');document.querySelectorAll(`[data-check="${key}"]`).forEach(c=>c.addEventListener('change',()=>{let a=arr(key);db[key]=c.checked?[...new Set([...a,Number(c.dataset.i)])]:a.filter(x=>x!==Number(c.dataset.i));save()}))}
+function render(){checks('homeHabits',habits,'habits');checks('habitPage',habits,'habits');checks('chores',chores,'chores');checks('hsk',['Characters','Vocabulary','Listening','Speaking','Reading','Writing'],'hsk');checks('pronunciation',['R sound: ready, really, around, remember, career','Word practice','Sentence imitation','Record and review'],'pron');checks('subjects',['Chinese HSK 2','English pronunciation','Biology & neuroscience','Mathematics','Coding','Public speaking'],'subjects');
+document.getElementById('schedule').innerHTML=['5:00 AM — Wake up','7:00 AM — Bus','4:00 PM — Arrive home','Homework first','Personal learning — 2 hours','8:30 PM — Bedtime'].map(x=>`<div class="item"><span>${x}</span></div>`).join('');
+renderList('quickTasks','quickTasks');renderHomework();renderTimetable();renderBooks();renderEvents();renderGoals();renderStudy();renderStats()}
+function renderStats(){let t=arr('quickTasks').filter(x=>x.done).length;document.getElementById('taskCount').textContent=t;document.getElementById('habitCount').textContent=arr('habits').length;document.getElementById('waterNum').textContent=db.water||0;document.getElementById('waterProgress').value=db.water||0}
+function addTask(input,key){let el=document.getElementById(input),v=el.value.trim();if(!v)return;arr(key).push({text:v,done:false});el.value='';save();renderList('quickTasks',key)}
+function renderList(id,key){document.getElementById(id).innerHTML=arr(key).map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggle('${key}',${i},this.checked)"><span>${escapeHtml(x.text)}</span><button onclick="removeItem('${key}',${i})">×</button></div>`).join('')}
+function toggle(k,i,v){arr(k)[i].done=v;save();renderList(k==='quickTasks'?'quickTasks':k,k)}
+function removeItem(k,i){db[k].splice(i,1);save();render()}
+function water(n){db.water=n===0?0:Math.max(0,Math.min(8,(db.water||0)+n));save()}
+function addHomework(){let a=document.getElementById('assignment').value.trim();if(!a)return;arr('homework').push({subject:document.getElementById('subject').value,text:a,due:document.getElementById('due').value,done:false});document.getElementById('assignment').value='';save();renderHomework()}
+function renderHomework(){document.getElementById('homeworkList').innerHTML=arr('homework').map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="db.homework[${i}].done=this.checked;save();renderHomework()"><span>${escapeHtml(x.subject)}: ${escapeHtml(x.text)} <small>${escapeHtml(x.due||'No due date')}</small></span><button onclick="db.homework.splice(${i},1);save();renderHomework()">×</button></div>`).join('')}
+function addTimetable(){let v=document.getElementById('slot').value.trim();if(!v)return;arr('timetable').push({day:document.getElementById('day').value,text:v});document.getElementById('slot').value='';save();renderTimetable()}
+function renderTimetable(){document.getElementById('timetableList').innerHTML=arr('timetable').map((x,i)=>`<div class="item"><span><b>${escapeHtml(x.day)}</b> — ${escapeHtml(x.text)}</span><button onclick="db.timetable.splice(${i},1);save();renderTimetable()">×</button></div>`).join('')}
+function addBook(){let t=document.getElementById('bookTitle').value.trim();if(!t)return;arr('books').push({title:t,author:document.getElementById('bookAuthor').value,status:document.getElementById('bookStatus').value});document.getElementById('bookTitle').value='';document.getElementById('bookAuthor').value='';save();renderBooks()}
+function renderBooks(){document.getElementById('books').innerHTML=arr('books').map((x,i)=>`<div class="item"><span>${escapeHtml(x.title)} — ${escapeHtml(x.author)} <small>${escapeHtml(x.status)}</small></span><button onclick="db.books.splice(${i},1);save();renderBooks()">×</button></div>`).join('')}
+function addEvent(){let n=document.getElementById('eventName').value.trim(),d=document.getElementById('eventDate').value;if(!n||!d)return;arr('events').push({name:n,date:d});document.getElementById('eventName').value='';save();renderEvents()}
+function renderEvents(){document.getElementById('events').innerHTML=arr('events').map((x,i)=>{let days=Math.ceil((new Date(x.date+'T00:00:00')-new Date(new Date().toDateString()))/86400000);return `<div class="item"><span>${escapeHtml(x.name)}<small>${escapeHtml(x.date)} · ${days<0?'Date passed':days===0?'Today':days+' days left'}</small></span><button onclick="db.events.splice(${i},1);save();renderEvents()">×</button></div>`}).join('')}
+function addGoal(){let v=document.getElementById('goalText').value.trim();if(!v)return;arr('goals').push({category:document.getElementById('goalCategory').value,text:v,done:false});document.getElementById('goalText').value='';save();renderGoals()}
+function renderGoals(){document.getElementById('goals').innerHTML=arr('goals').map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="db.goals[${i}].done=this.checked;save();renderGoals()"><span>${escapeHtml(x.category)}: ${escapeHtml(x.text)}</span><button onclick="db.goals.splice(${i},1);save();renderGoals()">×</button></div>`).join('')}
+function recordStudy(){let m=Number(document.getElementById('studyMinutes').value);if(!m||m<1)return;arr('study').push({subject:document.getElementById('studySubject').value,minutes:m,date:new Date().toLocaleDateString()});document.getElementById('studyMinutes').value='';save();renderStudy()}
+function renderStudy(){document.getElementById('studyLog').innerHTML=arr('study').slice(-8).reverse().map(x=>`<div class="item"><span>${escapeHtml(x.subject)} · ${x.minutes} min <small>${escapeHtml(x.date)}</small></span></div>`).join('')}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scholars-sanctuary-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=document.getElementById('importFile').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();location.reload()}catch(e){alert('That backup file could not be read.')}};r.readAsText(f)}
+function clearData(){if(confirm('Clear all saved planner data from this browser?')){localStorage.removeItem(KEY);location.reload()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

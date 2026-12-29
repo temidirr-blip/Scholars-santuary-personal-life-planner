@@ -1,0 +1,9 @@
+{
+  "name": "The Scholar's Sanctuary",
+  "short_name": "Sanctuary",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#171416",
+  "theme_color": "#171416",
+  "description": "A dark academia personal planner."
+}
